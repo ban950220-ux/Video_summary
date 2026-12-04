@@ -1,6 +1,6 @@
 # AI 인수인계
 
-마지막 갱신: 2026-11-26
+마지막 갱신: 2026-12-04
 
 ## 지금 상태
 
@@ -11,9 +11,17 @@
   - 숫자 검증 설계: `docs/v1/NUMERIC_VERIFICATION_DESIGN.md`
 - 현재 단계는 `docs/v1/PROGRESS.md`의 마지막 항목을 본다.
 
-## Cloudflare Workers Free 한도 (2026-11-26)
+## Cloudflare 요금제 (2026-12-04 사용자 결정: Workers Paid $5/월 유지)
 
-- 계정은 Workers Free다. 요청 1건과 Workflow 단계 1개마다 CPU 10ms 한도가 있다.
+- 사용자가 Workers Paid($5/월)를 계속 쓰기로 했다. 요금제는 계정 전체에 적용되므로 코드나 설정 변경은 필요 없다.
+  - AI는 계정 요금제를 직접 확인할 수 없다. 전환 여부는 사용자의 대시보드 화면이 근거다.
+- Free 한도(요청·단계당 CPU 10ms) 대응으로 넣은 최적화는 유지한다. 응답이 빠르고 Paid의 사용량 기반 CPU 과금에도 유리하다.
+  - 대응 기록은 아래 절과 `docs/v1/PROGRESS.md`에 있다.
+- 남아 있던 "요약 Workflow 재측정"은 Paid에서 의미가 줄어 필수 아님으로 바꿨다.
+
+## (참고) Workers Free 한도 대응 기록 (2026-11-26)
+
+- 당시 계정은 Workers Free였다. 요청 1건과 Workflow 단계 1개마다 CPU 10ms 한도가 있었다.
 - 대응 경과와 측정값은 `docs/v1/PROGRESS.md`의 "Workers Free 한도 대응" 절, 설계는 `docs/v1/FREE_PLAN_CPU_DESIGN.md`.
 - 측정 방법: 수동 워크플로 "Deploy v1 (manual)"의 `measure` 모드(읽기 전용, `hours`와 `bucket` 입력).
 - 지킬 것:
@@ -22,7 +30,7 @@
   - 요청 처리 중에 전사 전체를 파싱하지 않는다.
   - 경로를 새로 만들 때 D1 호출 수(1번 ≈ CPU 1ms)를 줄인다.
 - 사용자 결정: 새 인스턴스 첫 요청의 가끔 생기는 초과(10~12ms)는 수용한다. 끊긴 요청(`exceededResources`)이 생기면 다음 대안을 검토한다.
-- 남은 일: 사용자가 다음에 요약을 돌리면 그 시각의 `measure` 값으로 Workflow CPU를 수정 전(합계 116.7ms, 단계 평균 9.7ms)과 비교한다.
+- (Paid 전환으로 필수 아님) 요약 Workflow CPU를 수정 전(합계 116.7ms, 단계 평균 9.7ms)과 비교하려면 다음 요약 시각의 `measure` 값을 본다.
 
 ## Gemini 비용 (2026-11-21 결정)
 
