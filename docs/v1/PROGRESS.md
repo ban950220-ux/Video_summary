@@ -841,3 +841,4 @@
   - Free 대응 최적화(저장된 체크, D1 조회 1회, 키 1회 로드)는 유지한다.
 - 정리: "요약 Workflow 재측정"은 필수 항목에서 뺐다. `measure` 모드는 사용량 확인용으로 남긴다.
 - 월 비용 구성: Cloudflare Workers Paid $5 + Gemini(앱 상한 월 3,000원). Gemini 상한은 그대로다.
+- 확인(2026-12-04): 사용자가 Cloudflare 대시보드에서 "Workers Paid" 표시를 확인했다.
