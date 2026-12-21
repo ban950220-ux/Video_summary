@@ -23,4 +23,5 @@
 - 설계·계획 문서: `docs/v1/` 아래에 둔다. superpowers 기본 위치(`docs/superpowers/`)는 쓰지 않는다.
 - 진행 기록: `docs/v1/PROGRESS.md`.
 - 검증 명령: v1 코드는 `npm run test:v1`, `npm run lint:v1`. 전체는 `npm run check`, `npm test`.
+- Node 버전: `.node-version`(24.22.2)을 쓴다. Node 22에서는 `tests/groq-summary.test.mjs` 20건이 실패한다(2026-12-21 확인). 버전이 다르면 `npx -y node@24.22.2 --test <파일>`로 돌린다.
 - 배포: GitHub Actions "Deploy v1 (manual)"을 `check` 모드, 통과하면 `deploy` 모드 순서로 실행한다. 위임 범위는 `AGENTS.md`의 "배포 위임" 절을 따른다.
