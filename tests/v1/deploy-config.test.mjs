@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {existsSync, readFileSync} from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
 import {handleV1Site, V1_PAGE_CSP, withV1PageHeaders} from '../../src/v1/entry.mjs';
 import {buildAssets} from '../../scripts/v1-build-assets.mjs';
@@ -68,16 +69,43 @@ test('/v1 pages: redirect, Access required, CSP allows manifest and worker', asy
   assert.equal(denied.headers.get('content-security-policy'), null);
 });
 
-test('production bundle is byte-identical to the deployed version dede9fb3', () => {
+// Owner-approved fix (2026-12-30), the only difference from the deployed bundle: [deployed text, text here].
+const PRODUCTION_FIX = [
+  ["json_object('seals',(SELECT ", "json_object('seals',json((SELECT "],
+  ["AND x.state='DONE'),'hasOtherEvidence'", "AND x.state='DONE')),'hasOtherEvidence'"],
+];
+
+test('production bundle is the deployed version dede9fb3 plus the one approved fix', () => {
   const review = JSON.parse(read('production/dede9fb3/DEPLOYMENT-REVIEW.json'));
   const receipt = JSON.parse(read('production/dede9fb3/PRODUCTION-RECEIPT.json'));
   assert.equal(receipt.versionId, 'dede9fb3-38d2-49b8-ad67-32b4ed51937a');
   for (const {file, bytes, sha256} of review.contents) {
-    const body = readFileSync(new URL(`../../production/dede9fb3/${file}`, import.meta.url));
+    let body = readFileSync(new URL(`../../production/dede9fb3/${file}`, import.meta.url));
+    if (file === 'runtime/primary.mjs') {
+      let text = body.toString('utf8');
+      for (const [deployed, fixed] of PRODUCTION_FIX) {
+        assert.equal(text.split(fixed).length, 2, `applied exactly once: ${fixed}`);
+        text = text.replace(fixed, () => deployed);
+      }
+      body = Buffer.from(text, 'utf8');
+    }
     assert.equal(body.length, bytes, file);
     assert.equal(createHash('sha256').update(body).digest('hex'), sha256, file);
   }
   assert.ok(!existsSync(new URL('../../production/dede9fb3/.wrangler', import.meta.url)), 'no location cache');
+});
+
+// SQLite 3.54 passes a subquery's JSON to json_object as text; the production code then refuses new summaries.
+test('production recovery query returns seals as an array', () => {
+  const source = read('production/dede9fb3/runtime/primary.mjs');
+  const seals = /json_object\('seals',.+?(?=,'hasOtherEvidence')/.exec(source)[0];
+  const db = new DatabaseSync(':memory:');
+  db.exec('CREATE TABLE jobs(id); CREATE TABLE yta_operations(id, job_id, provider, state, result_json)');
+  db.exec("INSERT INTO jobs VALUES('a'), ('b')");
+  db.exec("INSERT INTO yta_operations VALUES('s1', 'a', 'groq-summary-live-resolution', 'DONE', '{}')");
+  const rows = db.prepare(`SELECT DISTINCT ${seals}) AS r FROM jobs j ORDER BY j.id`).all();
+  assert.deepEqual(rows.map(row => JSON.parse(row.r).seals), [[{id: 's1', resultJson: '{}'}], []]);
+  db.close();
 });
 
 test('non-v1 paths go to the production handler with its own Access check', async () => {

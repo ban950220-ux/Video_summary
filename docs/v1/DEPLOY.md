@@ -2,7 +2,7 @@
 
 - 대상: 기존 Worker `holy-rice-b914`, 기존 D1 `youtube-ai-analyzer-private-db`
 - 상태: **운영 코드(dede9fb3) 위에 v1을 통합한 배포 준비 완료 (2026-11-21).** 배포는 사용자 승인 후. 이 클라우드 세션은 Cloudflare 계정에 접근하지 않는다.
-- 기준: 운영 중인 코드 `production/dede9fb3/`(GitHub 원본 없음, 사용자 제공 ZIP, 해시 검증). GitHub의 옛 v0.7 소스(`src/site-worker.mjs`)는 배포에 쓰지 않는다.
+- 기준: 운영 중인 코드 `production/dede9fb3/`(GitHub 원본 없음, 사용자 제공 ZIP, 해시 검증, 2026-12-30에 승인된 조회 수정 한 건 포함). GitHub의 옛 v0.7 소스(`src/site-worker.mjs`)는 배포에 쓰지 않는다.
 
 ## 1. 바뀌는 것과 그대로인 것
 
